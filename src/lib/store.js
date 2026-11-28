@@ -16,4 +16,5 @@ export const globalMute = writable(false);
 // other
 // export const userAnswers = writable([]);
 export const fileType = writable('files');
+export const foldersCount = writable(0);
 export const firstLoad = writable(true)

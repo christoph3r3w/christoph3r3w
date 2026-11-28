@@ -162,7 +162,7 @@ a:selection {
 	--gray-bg3: #f0f0f0;
 	--kindabrown: #544b47;
 	--tan-gray-bg: rgb(235, 233, 219);
-	--tan-soft: #f5e5b9;
+	--tan-soft: hsl(44, 75%, 84%);
 	--tan-light: #a8a390;
 	/* --tan-light:#ccc9be; */
 	--dark-subtle: #262624;

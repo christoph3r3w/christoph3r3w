@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Window, Intro, Intro2, Works } from '$lib';
 	import { onMount, onDestroy } from 'svelte';
-	import { menuOpen } from '$lib/store';
+	import { menuOpen,foldersCount } from '$lib/store';
 
 	let { data } = $props();
 	let d = $derived(data);	
@@ -9,6 +9,8 @@
 	let container = $state<HTMLElement | undefined>(undefined);
 	let scroller = $state<HTMLElement | undefined>(undefined);
 	let sections = $state<any[]>([]); // Using any[] as the initial type
+
+	let totalExtraFoldersCount = $derived($foldersCount);
 
 
 	$effect(() => {
@@ -44,59 +46,65 @@
 		};
 	});
 
-	// onMount(() => {
-	// 	function debounce(func: Function, timeout = 300) {
-	// 		let timer: ReturnType<typeof setTimeout>;
-	// 		return (...args: any[]) => {
-	// 			clearTimeout(timer);
-	// 			timer = setTimeout(() => {
-	// 				func(...args);
-	// 			}, timeout);
-	// 		};
-	// 	}
+	onMount(() => {
+		function debounce(func: Function, timeout = 300) {
+			let timer: ReturnType<typeof setTimeout>;
+			return (...args: any[]) => {
+				clearTimeout(timer);
+				timer = setTimeout(() => {
+					func(...args);
+				}, timeout);
+			};
+		}
 
-	// 	if (!scroller) return;
+		if (!scroller) return;
 
-	// 	function checkScrollButtons(el: HTMLElement) {
-	// 		if (!el || !el.isConnected) return; 
-	// 		const atStart = el.scrollLeft === 0;
-	// 		const atEnd = Math.ceil(el.scrollLeft + el.clientWidth) >= el.scrollWidth;
+		function checkScrollButtons(el: HTMLElement) {
+			if (!el || !el.isConnected) return; 
+			const atStart = el.scrollLeft >= 0 && el.scrollLeft <= 100;
+			const atEnd = Math.ceil(el.scrollLeft + el.clientWidth) >= el.scrollWidth - 100;
 
-	// 		// Optional: add classes if needed
-	// 		if (atStart) {
-	// 			el.classList.add('at-start');
-	// 		} else {
-	// 			el.classList.remove('at-start');
-	// 		}
+			// Optional: add classes if needed
+			if (atStart) {
+				el.classList.add('at-start');
+			} else {
+				el.classList.remove('at-start');
+			}
 
-	// 		if (atEnd) {
-	// 			el.classList.add('at-end');
-	// 		} else {
-	// 			el.classList.remove('at-end');
-	// 		}
-	// 	}
+			if (atEnd) {
+				el.classList.add('at-end');
+			} else {
+				el.classList.remove('at-end');
+			}
+		}
 
-	// 	const debouncedScrollCheck = debounce(() => checkScrollButtons(scroller!));
-	// 	const debouncedResizeCheck = debounce(() => checkScrollButtons(scroller!));
+		const debouncedScrollCheck = debounce(() => checkScrollButtons(scroller!));
+		const debouncedResizeCheck = debounce(() => checkScrollButtons(scroller!));
 
-	// 	scroller.addEventListener('scroll', debouncedScrollCheck);
-	// 	window.addEventListener('resize', debouncedResizeCheck);
-	// 	checkScrollButtons(scroller); // Initial check
+		scroller.addEventListener('scroll', debouncedScrollCheck);
+		window.addEventListener('resize', debouncedResizeCheck);
+		checkScrollButtons(scroller); // Initial check
 
-	// 	// Return cleanup function properly
-	// 	return () => {
-	// 		if (scroller) {
-	// 			scroller.removeEventListener('scroll', debouncedScrollCheck);
-	// 			window.removeEventListener('resize', debouncedResizeCheck);
-	// 		}
-	// 	};
-	// });
+		// Return cleanup function properly
+		return () => {
+			if (scroller) {
+				scroller.removeEventListener('scroll', debouncedScrollCheck);
+				window.removeEventListener('resize', debouncedResizeCheck);
+			}
+		};
+	});
 
 	onDestroy(() => {
 		// Clear DOM references to prevent memory leaks
 		container = undefined;
 		scroller = undefined;
 		sections = [];
+	});
+
+	$effect(() => {
+		if (totalExtraFoldersCount >= 10) {
+			foldersCount.set(10);
+		}
 	});
 
 	function startViewTransition(callback: () => void) {
@@ -126,6 +134,7 @@
 
 <div class="container" bind:this={container}>
 	<section class="mainContain scroller" bind:this={scroller}>
+		
 		<Window
 			role="child"
 			class="contentContain"
@@ -135,12 +144,14 @@
 		>
 			<Intro2 data={d || {}} />
 		</Window>
-
-
-		<!-- <Window role="child" class="contentContain" color="transparent" styleOn="--hoverC:#DCA256" bind:this={sections[1]}>
-			<Works data={d || {}} />
-		</Window> -->
-
+			{#each {length: totalExtraFoldersCount} as _, i}
+				{@const lightness = 84}
+				{@const hsl = `hsl(${(i * Math.random() * 137.508) % 360}, 75%, ${lightness}%)`}
+				<Window role="child" class="contentContain" color={hsl} styleOn="--hoverC:{hsl}" bind:this={sections[i + 1]}>
+					<!-- <Works data={d || {}} /> -->
+					<Intro2 data={d || {}} />
+				</Window>
+			{/each}
 	</section>
 </div>
 
@@ -186,75 +197,84 @@
 	}
 
 	/* carousel control logic and animation */
-	/* .scroller {
-		&::scroll-button(*) {
-			--_btn-shadow-color: color-mix(
-				in srgb,
-				var(--color-bg, #ffffff),
-				rgba(65, 60, 39, 0.181) 70%
-			);
-			--_btn-border-color: color-mix(
-				in srgb,
-				var(--accent-color, #ffffff),
-				rgba(90, 86, 70, 0.181) 65%
-			);
 
-			position: fixed;
-			top: anchor(top);
-      	left: anchor(left);
-      	right: anchor(right);
-      	bottom: anchor(bottom);
-			bottom: 4%;
-			margin-inline: 6%;
-			background: rgba(197, 197, 197, 0.762);
-			color: var(--color-text);
-			border: solid 2px var(--_btn-border-color);
-			background-color: color-mix(in srgb, var(--color-bg, #ffffff), rgba(255, 255, 255, 0.61) 80%);
-			filter: drop-shadow(var(--_btn-shadow-color) 0px 28px 10px);
-			border-radius: 50%;
-			width: 40px;
-			aspect-ratio: 1;
-			font-size: 30px;
-			display: grid;
-			place-content: center;
-			cursor: pointer;
-			z-index: 10;
-			transition:
-				width 0.8s cubic-bezier(0, 1.47, 0.28, 0.97),
-				opacity 0.9s ease-in-out;
+	@supports selector(::scroll-button(*)) {	
+		.scroller {
+			&::scroll-button(*) {
+				--_btn-shadow-color: color-mix(
+					in srgb,
+					var(--color-bg, #ffffff),
+					rgba(65, 60, 39, 0.181) 70%
+				);
+				--_btn-border-color: color-mix(
+					in srgb,
+					var(--accent-color, #ffffff),
+					rgba(90, 86, 70, 0.181) 65%
+				);
+				/* outline: solid red; */
+				position: fixed;
+				top: anchor(top);
+				left: anchor(left);
+				right: anchor(right);
+				bottom: anchor(bottom);
+				bottom: 4%;
+				background: rgba(197, 197, 197, 0.762);
+				color: var(--color-text);
+				color: color-mix(
+					in srgb,
+					var(--primary-color, var(--color-heading)) 60%,
+					var(--color-heading, #1d1b20)
+				);
+				border: solid 2px var(--_btn-border-color);
+				background-color: color-mix(in srgb, var(--color-bg, #ffffff), rgba(255, 255, 255, 0.61) 50%);
+
+				filter: drop-shadow(var(--_btn-shadow-color) 0px 28px 10px);
+				width: 70px;
+				margin-inline: 0;
+				aspect-ratio: 1;
+				font-size: 30px;
+				display: grid;
+				place-content: center;
+				cursor: pointer;
+				z-index: 10;
+				transition:
+					width 0.8s cubic-bezier(0, 1.47, 0.28, 0.97),
+					opacity 0.9s ease-in-out;
+			}
+
+			&::scroll-button(*):disabled {
+				visibility: hidden;
+				opacity: 0;
+			}
+
+			&::scroll-button(left) {
+				content: '<' / 'Scroll Left';
+				position-anchor: --button-left;
+				left: calc(var(--end2) * 1%);
+				border-radius: 5% 50% 50% 5%;
+			}
+
+			&::scroll-button(right) {
+				content: '>' / 'Scroll Right';
+				position-anchor: --button-right;
+				right: calc(var(--end1, 0) * 1%);
+				border-radius:  50% 5% 5% 50% ;
+			}
 		}
 
-		&::scroll-button(*):disabled {
-			visibility: hidden;
-			opacity: 0;
+		/* button grow animation */
+		:global(body:has(.at-start, .at-end)) {
+			.scroller::scroll-button(*):not(:disabled) {
+				width: 5rem;
+			}
 		}
 
-		&::scroll-button(left) {
-			content: '<' / 'Scroll Left';
-			position-anchor: --button-left;
-			left: calc(var(--end2) * 1%);
-		}
-
-		&::scroll-button(right) {
-			content: '>' / 'Scroll Right';
-			position-anchor: --button-right;
-			right: calc(var(--end1, 0) * 1%);
+		:global(body:has(.at-end)) {
+			.scroller::scroll-button(left){
+				width: 6rem;
+			}
 		}
 	}
-
-	button grow animation
-	:global(body:has(.at-start, .at-end)) {
-		.scroller::scroll-button(*):not(:disabled) {
-			width: 5rem;
-		}
-	}
-
-	:global(body:has(.at-end)) {
-    .scroller::scroll-button(left){
-      width: 6rem;
-    }
-  } */
-
 	:global(.child-container.contentContain) {
 		margin-top: 1px ;
 		position: relative;

@@ -18,30 +18,47 @@
 	// throw new Error('test error');
 
 	let { data } = $props();
-	let { dataWorks, projects, delay } = $derived(data);
-	let pagination = $derived(dataWorks[0].pagination);
-	let works = $derived(dataWorks[1]?.works.filter((w: Work) => w.published.is === true));
+	let {projects, delay } = $derived(data);
+	let m10 = $state<Work[]>([]);
+	let pagination = $state('none');
 
-	// let pagination = $state({ currentPage: 1, totalPages: 1 });
+	$effect(() => {
+		let cancelled = false;
+
+		async function loadProjects() {
+			const [paginationResult, worksResult] = await projects;
+
+			if (cancelled) return;
+
+			pagination = paginationResult?.pagination ?? 'none';
+			m10 = worksResult?.works?.filter((work: Work) => work.published.is === true) ?? [];
+		}
+
+		loadProjects();
+
+		return () => {
+			cancelled = true;
+		};
+	});
 </script>
 
-{#snippet loadingFiles()}
-	<p class="loading">...loading</p>
-{/snippet}
+	{#snippet loadingFiles()}
+		<p class="loading">...loading</p>
+	{/snippet}
 
 <section
 	class="work-section pad"
 	id="workList"
-	style="--file-index:0; --total-work:{works?.length || 0};"
+	style="--file-index:0; --total-work:{m10.length};"
 >
 	<!-- Try this concept with Svelte boundaries in the future.  -->
 	{#await projects}
 		{@render loadingFiles()}
 	{:then dataWorks}
-		{@const works = dataWorks[1]?.works.slice(0) || []}
+		<!-- {@const works = dataWorks[1]?.works.slice(0) || []} -->
 		<!-- {@const works = dataWorks[1]?.works.slice(0).filter((w: Work) => w.published.is === true) || []} -->
 		<ul class="big-list">
-			{#each works as work, i (work.title)}
+			{#each m10 as work, i (work.title)}
 				<li transition:fly={{ y: 200, duration: 2000 }}>
 					<h2>{work.title}</h2>
 				</li>

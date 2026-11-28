@@ -291,84 +291,6 @@
 		color: var(--color-text);
 	}
 
-	/* //////////////////////// */
-	/* logo - face icon section */
-	/* //////////////////////// */
-	/* li.footer-logo {
-		transition: 0.5s ease-out;
-		justify-content: end;
-		filter: drop-shadow(var(--icon-shadow-color) 0px 28px 10px);
-
-		@container (width < 800px) {
-			justify-content: start;
-		}
-	}
-
-	.footer-logo figure {
-		flex: 0 1 auto;
-		position: relative;
-		aspect-ratio: 1;
-		width: 100%;
-		min-width: 50px;
-		max-width: 50px;
-		height: 100%;
-		max-height: 50px;
-		margin-inline: 20px;
-		view-transition-name: footer-figure;
-
-		@starting-style {
-			flex: 0 1 auto;
-			position: relative;
-			width: 100%;
-			height: 100%;
-		}
-
-		& img {
-			aspect-ratio: 1;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			object-position: center;
-
-			@starting-style {
-				aspect-ratio: 1;
-				width: 100%;
-				height: 100%;
-				object-fit: cover;
-				object-position: center;
-			}
-		}
-
-		&.flower {
-			--g: /25.486% 25.486% radial-gradient(#000 calc(69% - 1px), #0000 73%) no-repeat;
-			mask:
-				100% 50% var(--g),
-				88.302% 82.139% var(--g),
-				58.682% 99.24% var(--g),
-				25% 93.301% var(--g),
-				3.015% 67.101% var(--g),
-				3.015% 32.899% var(--g),
-				25% 6.699% var(--g),
-				58.682% 0.76% var(--g),
-				88.302% 17.861% var(--g),
-				radial-gradient(100% 100%, #000 35.01%, #0000 calc(35.01% + 1px));
-			scale: 1;
-			transition: 0.5s cubic-bezier(0.375, 0.585, 0.12, 1.091);
-			animation: sway 5s linear infinite 15s both;
-			view-transition-name: footer-figure;
-
-			contain: paint layout;
-
-			@starting-style {
-				translate: 0 -16vw;
-			}
-
-			&:hover {
-				rotate: 25deg;
-				transition: 12s;
-			}
-		}
-	} */
 
 	/* //////////////////////////////////// */
 	/* button menu section - middle section */
@@ -421,20 +343,6 @@
 			stroke: var(--color-text, #000000);
 		}
 	}
-
-	/* button.menu-btn{
-		width: 6vw;
-		height: 3rem;
-		background-color: white;
-		z-index: 2;
-		padding: 0 !important;
-	} */
-
-	/* button.menu-btn svg{
-		max-width: 80px;
-		height: auto;
-		transition: 2s;
-	} */
 
 	li button:hover {
 		filter: drop-shadow(var(--_btn-shadow-color) 0px 23px 10px);

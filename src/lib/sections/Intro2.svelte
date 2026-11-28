@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Works, WorksList } from '$lib';
-	import { fileType } from '$lib/store';
+	import { fileType,foldersCount } from '$lib/store';
+	import { Plus, Minus, FolderPlus,FolderMinus } from '@lucide/svelte'
 
 	interface Props {
 		data?: any;
@@ -9,40 +10,48 @@
 	let { data = {} } : Props = $props();
 	let { projects} = $derived(data);
 	// let pagination = $derived(data?.dataWorks[0]?.pagination || 'none');
-	let pagination = $state('none');
+	let pagination = $state('');
 	let fType = $derived($fileType);
-
+	let sectionAdder = $state(0);
+	
 	
 	$effect(() => {
-		let cancelled :boolean = false;
-		let r : any = null;
+		let cancelled = false;
 
 		(async () => {
-			if (!projects || typeof (projects as Promise<unknown>).then !== 'function') {
-				if (!cancelled) pagination = 'none';
+			const resolvedProjects =
+				projects && typeof (projects as Promise<unknown>).then === 'function'
+					? await (projects as Promise<any>)
+					: projects;
+
+			if (cancelled) return;
+
+			if (!resolvedProjects) {
+				pagination = 'none';
 				return;
 			}
 
-			const result = await (projects as Promise<[]>);
-			if (!cancelled) {
-				r = result;
-				pagination = r[0]?.pagination;
-			}
-		});
+			const nextPagination =
+				resolvedProjects.pagination ??
+				resolvedProjects[0]?.pagination ??
+				resolvedProjects.data?.[0]?.pagination ??
+				'none';
+
+			pagination = nextPagination;
+		})();
 
 		return () => {
 			cancelled = true;
 		};
-	});
-
-	
+	});	
 </script>
 
 <div class="switchFileType {pagination == 'none' ? 'disabled' : ''}" >
 	<button
 		tabindex={pagination == 'none' ? -1 : 0}
 		onclick={() => {
-			fileType.set($fileType === 'files' ? 'list' : 'files');
+			// fileType.set($fileType === 'files' ? 'list' : 'files');
+			fType = fType === 'files' ? 'list' : 'files';
 		}}
 	>
 		{#if fType === 'files'}
@@ -79,13 +88,32 @@
 			<p>files</p>
 		{/if}
 	</button>
+	{#if $foldersCount > 0}
+		<button onclick={() => {foldersCount.set($foldersCount - 1);}}>
+			<FolderMinus />
+		</button>
+	{/if}
+	<button onclick={() => {foldersCount.set($foldersCount + 1 );}}>
+		<FolderPlus />
+		<p>{$foldersCount}</p>
+	</button>
+	
 </div>
 
 <svelte:component this={fType === 'files' ? Works : WorksList} {data} />
 
+
 <style>
 	:global(.mainContain:has(.contentContain:first-child:nth-last-of-type(1))) {
 		justify-content: center;
+	}
+
+	:global(.mainContain:has(.contentContain:nth-of-type(2)) .contentContain:first-child) {
+		margin-left: 10%;
+	}
+
+	:global(.mainContain:has(.contentContain:nth-of-type(2)) .contentContain:last-child) {
+		margin-right: 10%;
 	}
 
 	:global(main:has(.menu-container.active) .contentContain:has(:is(#works, #workList))) {
@@ -159,7 +187,6 @@
 			opacity 0.5s 100ms;
 	}
 
-	/*  */
 	:global(.mainContain:has(details[open])) {
 		:global(.contentContain:has([open] summary:not(.experiment))) {
 			width: 100dvw !important;
@@ -216,6 +243,8 @@
 		flex-flow: row nowrap;
 		height: 2rem;
 		padding: 5px 16px;
+		margin-inline: 0.3rem;
+		gap: 0px;
 		border: 1px solid white;
 		border-radius: 10pc;
 		background-color: rgba(255, 255, 255, 0.329);
@@ -223,6 +252,7 @@
 		filter: drop-shadow(rgba(105, 98, 63, 0.096) 0px 28px 10px);
 		cursor: pointer;
 		overflow: hidden;
+		transition:0.5s 100ms,gap .5s 10ms;
 
 		& > * {
 			display: flex;
@@ -233,12 +263,21 @@
 
 		span {
 			flex: 0 0 30%;
-			margin-inline: 5px;
 		}
 
 		span svg {
 			width: auto;
 			height: auto;
+
+			path {
+				fill: var(--fill-color, #1d1b20);
+			}
+		}
+
+		 :global(.lucide) {
+			width: auto;
+			height: auto;
+			color: var(--fill-color, #1d1b20);
 
 			path {
 				fill: var(--fill-color, #1d1b20);
@@ -261,10 +300,13 @@
 
 	.switchFileType button:is(:hover, :active, :focus-within) {
 		background-color: var(--color-bg, white);
+		gap: 5px;
+
+
 	}
 
 	.switchFileType button:is(:hover, :active, :focus-within) p {
-		max-width: 8ch;
+		max-width: 10ch;
 		opacity: 1;
 	}
 
