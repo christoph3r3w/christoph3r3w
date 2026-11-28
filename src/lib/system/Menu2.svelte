@@ -4,6 +4,7 @@
 	import { onMount,tick } from 'svelte';
 	import { elasticOut } from 'svelte/easing';
 	import {ArrowBigDown,Mail } from '@lucide/svelte';
+
 	
 	let openMenu = $derived($menuOpen);
 	let openContacts = $derived($contactsOpen);
@@ -69,7 +70,7 @@
 		};
 	}
 
-	const skills = $state([
+	const fallbackSkills = [
 		{ name: 'HTML/CSS', level: '5' },
 		{ name: 'JavaScript', level: '5' },
 		{ name: 'TypeScript', level: '4' },
@@ -85,7 +86,11 @@
 		{ name: 'Accessibility consulting', level: '5' },
 		{ name: 'UI/UX design', level: '4' },
 		{ name: 'Project management', level: '4' }
-	]);
+	];
+
+	let { skills = fallbackSkills } = $props();
+	
+	$inspect('Menu2 skills:', skills);
 
 	onMount(() => {
 		// Listen for the popstate event to handle back/forward navigation
@@ -96,7 +101,14 @@
 				contactsOpen.set(false);
 				aboutMoreOpen.set(false);
 			});
-		})
+		});
+
+		const onKeyDown = (event: KeyboardEvent) => escMenu(event);
+		window.addEventListener('keydown', onKeyDown);
+
+		return () => {
+			window.removeEventListener('keydown', onKeyDown);
+		};
 	});
 
 	$effect(() => {
@@ -511,7 +523,7 @@
 		flex: 0 1 auto;
 		container-type: inline-size;
 		max-width: fit-content;
-	}
+		}
 
 	/* //////////////// */
 	/* home, main icon  */
@@ -524,7 +536,7 @@
 		display: flex;
 		justify-content: end;
 		margin-top: calc(1rem + 0.5%);
-		min-width: 21cqw;
+		min-width: 15cqw;
 		width: var(--logo-width, 0);
 		z-index: 30;
 	}
@@ -804,7 +816,6 @@
 		max-width: 43ch;
 		font-size: inherit;
 	}
-
 
 	.head-about .rm-btn-container {
 		display: flex;

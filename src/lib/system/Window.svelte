@@ -5,6 +5,13 @@
 <script lang="ts">
 	import type { HTMLAreaAttributes } from 'svelte/elements';
 
+	// type for: in:whoo={{ duration: 800 }}
+	type WhooParams = {
+		duration?: number;
+		delay?: number;
+		easing?: (t: number) => number;
+	};
+
 	// defining property type
 	interface Props {
 		title?: string;
@@ -13,11 +20,12 @@
 		class?: string;
 		color?: string;
 		styleOn?: HTMLAreaAttributes['style'] | string;
+		whoo?: WhooParams;
 
 		children?: import('svelte').Snippet<[]>;
 	}
 	// props
-	let { title, context, role, children, class: CLASS, color, styleOn, ...props }: Props = $props();
+	let { title, context, role, children, class: CLASS, color, styleOn, whoo, ...props }: Props = $props();
 </script>
 
 <!-- layout A -->

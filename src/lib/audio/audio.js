@@ -1,4 +1,4 @@
-import { AudioManager } from './audioManager.ts'
+import { AudioManager } from './audioManager'
 import { sounds } from './sounds.js'
 
 export const audio = new AudioManager()

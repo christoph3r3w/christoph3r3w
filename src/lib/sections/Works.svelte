@@ -43,7 +43,7 @@
 	let { data } : Props = $props();
 	let { projects, delay = 0 } = $derived(data);
 	let dataWorks2 = $state<unknown[]>([]);
-	let m8 = $derived(projects.then((res) => res));
+	let m8 = $derived(projects.then((res:any) => res));
 
 	// Promise Handling Session 
 	$effect(() => {
@@ -68,6 +68,7 @@
 
 
 	let pagination = $derived(dataWorks2?.[0]?.pagination ?? 'none');
+	let paginationLimit = $derived(pagination.isNaN ? '' : parseInt(pagination));
 	let contentLoad = $state<boolean[]>([]);
 	let openDetailsIndex = $state<number | null>(null);
 	let m4 = $derived(openDetailsIndex);

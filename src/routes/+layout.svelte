@@ -3,11 +3,35 @@
 	import {setup} from '$lib/atoms/themeToggleFn.svelte';
 	import { onMount } from 'svelte';
 
-	let { children } = $props();
+	let { children , data} = $props();
 
 	onMount(() => {
 		setup();
 	});
+
+	let { projects } = $derived(data);
+	let resolvedSkills = $state([]);
+	
+	$effect(() => {
+		let cancelled = false;
+
+		(async () => {
+			const isPromise = projects && typeof (projects as Promise<unknown>).then === 'function';
+			const resolved = isPromise ? await (projects as Promise<any>) : projects;
+
+			if (cancelled || !resolved) {
+				resolvedSkills = [];
+				return;
+			}
+
+			resolvedSkills = resolved.skills ?? resolved[2]?.skills ?? resolved.data?.[2]?.skills ?? [];
+		})();
+
+		return () => {
+			cancelled = true;
+		};
+	});	
+
 </script>
 
 <svelte:head>
@@ -21,7 +45,7 @@
 
 <Window role="window" styleOn="">
 	<Header />
-	<Menu2 />
+	<Menu2 skills={resolvedSkills} />
 	{@render children()}
 </Window>
 

@@ -21,8 +21,7 @@ export async function load() {
 
 	let dataWorks: any[] = [
 		{ pagination: 'none' },
-		{
-			works: [
+		{ works: [
 				//TILE SHIFTING 
 				{
 					title: 'tile shifting',
@@ -584,6 +583,25 @@ export async function load() {
 					status: { is: 'experiment', sticker: '' }
 				}
 			]
+		},
+		{skills: [
+				{ name: 'HTML/CSS', level: '5' },
+				{ name: 'JavaScript', level: '5' },
+				{ name: 'TypeScript', level: '4' },
+				{ name: 'React', level: '3' },
+				{ name: 'Svelte', level: '5' },
+				{ name: 'Node.js', level: '4' },
+				{ name: 'Vue', level: '4' },
+				{ name: 'Ionic - capacitor', level: '4' },
+				{ name: 'p5.js', level: '3' },
+				{ name: 'three.js', level: '2' },
+				{ name: 'Figma', level: '5' },
+				{ name: 'WCGA auditing', level: '5' },
+				{ name: 'Accessibility consulting', level: '5' },
+				{ name: 'UI/UX design', level: '4' },
+				{ name: 'Project management', level: '4' },
+				{ name: 'PHP', level: '1' }
+			]
 		}
 	];
 
@@ -615,6 +633,7 @@ export async function load() {
 
 	let works = dataWorks[1].works;
 	works = workStatus(works);
+	const skills = Array.isArray(dataWorks[2]?.skip) ? dataWorks[2].skip : [];
 	let delaySimulation = 9000;
 	delaySimulation = 0;
 	delaySimulation = 3000
@@ -676,6 +695,7 @@ export async function load() {
 
 	return {
 		projects,
+		skills,
 		delay: delaySimulation == 0 ? RETRY_DELAY_MS : delaySimulation
 	};
 }
